@@ -1,0 +1,23 @@
+services:
+  db:
+    image: mcr.microsoft.com/mssql/server:2022-latest
+    environment:
+      ACCEPT_EULA: "Y"
+      # Local development password only. Change it for any shared environment.
+      MSSQL_SA_PASSWORD: "Your_strong_Passw0rd"
+    ports:
+      - "1433:1433"
+    volumes:
+      - sqlserver-data:/var/opt/mssql
+
+  api:
+    build: .
+    depends_on:
+      - db
+    environment:
+      ConnectionStrings__Inventory: "Server=db,1433;Database=Inventory;User Id=sa;Password=Your_strong_Passw0rd;TrustServerCertificate=True"
+    ports:
+      - "8080:8080"
+
+volumes:
+  sqlserver-data:
